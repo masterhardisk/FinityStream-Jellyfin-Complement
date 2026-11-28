@@ -87,6 +87,20 @@ internal sealed class LibraryNotifications(
             serverId = installationId;
         }
 
+        // Metadata may have been resolved during the artwork wait.
+        if (item.EventType == "ItemAdded" && item.Notify && library.GetItemById(item.Id) is { } currentItem)
+        {
+            var currentSeries = currentItem is Episode currentEpisode && currentEpisode.SeriesId != Guid.Empty
+                ? library.GetItemById(currentEpisode.SeriesId) : null;
+            item = item with
+            {
+                ProviderIds = currentItem.ProviderIds?.ToDictionary(pair => pair.Key, pair => pair.Value),
+                SeriesProviderIds = currentSeries?.ProviderIds?.ToDictionary(pair => pair.Key, pair => pair.Value),
+                EpisodeNumber = currentItem is Episode ep ? ep.IndexNumber : null,
+                SeasonNumber = currentItem is Episode se ? se.ParentIndexNumber : item.SeasonNumber,
+            };
+        }
+
         await SendAsync(http, config.WebhookSecret, serverId, item, cancellationToken);
     }
 
@@ -174,7 +188,10 @@ internal sealed class LibraryNotifications(
         QueueEvent(new(args.Item.Id, itemType, eventType, Guid.NewGuid(), seasonId, notify,
             NotificationTitle(args.Item), seriesId,
             TitleWithYear(episodeInfo?.SeriesName ?? series?.Name, series?.ProductionYear),
-            SeasonNumber: episodeInfo?.ParentIndexNumber));
+            SeasonNumber: episodeInfo?.ParentIndexNumber,
+            EpisodeNumber: episodeInfo?.IndexNumber,
+            ProviderIds: args.Item.ProviderIds?.ToDictionary(pair => pair.Key, pair => pair.Value),
+            SeriesProviderIds: series?.ProviderIds?.ToDictionary(pair => pair.Key, pair => pair.Value)));
     }
 
     internal void EnqueueArtworkChange(Guid itemId)
@@ -219,6 +236,9 @@ internal sealed class LibraryNotifications(
             item.SeriesTitle,
             item.SeasonNumber,
             item.UserId,
+            ProviderIds = item.ProviderIds ?? new Dictionary<string, string>(),
+            SeriesProviderIds = item.SeriesProviderIds ?? new Dictionary<string, string>(),
+            item.EpisodeNumber,
         };
 
         for (var attempt = 0; attempt < 4; attempt++)
@@ -354,5 +374,6 @@ internal sealed class LibraryNotifications(
     private sealed record LibraryEvent(
         Guid Id, string Type, string EventType, Guid EventId, string? SeasonId, bool Notify,
         string? Title = null, string? SeriesId = null, string? SeriesTitle = null, string? UserId = null,
-        int? SeasonNumber = null);
+        int? SeasonNumber = null, int? EpisodeNumber = null,
+        Dictionary<string, string>? ProviderIds = null, Dictionary<string, string>? SeriesProviderIds = null);
 }
