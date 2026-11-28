@@ -59,7 +59,7 @@ public sealed class DeviceEnrollmentController : ControllerBase
         using var request = new HttpRequestMessage(
             HttpMethod.Put, new Uri(LibraryNotifications.ServiceUrl, $"v1/servers/{id}/devices"))
         {
-            Content = JsonContent.Create(new { token = device.Token, silent_only = device.SilentOnly, user_id = userId }),
+            Content = JsonContent.Create(new { token = device.Token, provider = device.Provider, target = device.Target, silent_only = device.SilentOnly, user_id = userId }),
         };
         request.Headers.Add("X-Device-Secret", ownerSecret);
         request.Headers.Add("X-Enrollment-Secret", config.EnrollmentSecret);
@@ -227,6 +227,17 @@ public sealed class DeviceEnrollmentController : ControllerBase
         [Required, StringLength(128)] string Username);
 
     public sealed record DeviceRegistration(
-        [Required, RegularExpression(@"^(?:[0-9a-fA-F]{2}){16,100}$")] string Token,
-        [property: System.Text.Json.Serialization.JsonPropertyName("silent_only")] bool? SilentOnly);
+        [Required, StringLength(2048, MinimumLength = 22)] string Token,
+        [property: System.Text.Json.Serialization.JsonPropertyName("silent_only")] bool? SilentOnly,
+        [property: Required, System.Text.Json.Serialization.JsonPropertyName("provider")] string Provider = "apns",
+        [property: Required, System.Text.Json.Serialization.JsonPropertyName("target")] string Target = "token") : IValidatableObject
+    {
+        public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+        {
+            if (!PushDeviceToken.IsValid(Token, Provider, Target))
+            {
+                yield return new ValidationResult("Invalid push provider or token", [nameof(Token), nameof(Provider)]);
+            }
+        }
+    }
 }

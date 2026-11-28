@@ -26,6 +26,8 @@ Los avisos de películas y series incluyen el año de producción cuando Jellyfi
 
 ## 3. Prueba una notificación
 
+El complemento envía los IDs externos del contenido y, en capítulos, los IDs de la serie y los números de temporada y episodio. Con la API actualizada y su migración `010_content_notifications.sql`, añadir otra calidad o versión del mismo contenido actualiza la biblioteca silenciosamente. Solo el contenido nuevo genera un aviso visible. La deduplicación entre versiones empieza a registrar identidades después de activar la actualización; requiere metadatos suficientes de Jellyfin.
+
 Con el dispositivo registrado y los avisos activados, añade una película o un episodio nuevo y espera a que Jellyfin lo incorpore a la biblioteca. Deberías recibir un aviso en FinityStream.
 
 Si el aviso no llega, comprueba en este orden:
