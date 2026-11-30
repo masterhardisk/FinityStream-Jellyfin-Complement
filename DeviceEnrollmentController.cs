@@ -229,8 +229,10 @@ public sealed class DeviceEnrollmentController : ControllerBase
     public sealed record DeviceRegistration(
         [Required, StringLength(2048, MinimumLength = 22)] string Token,
         [property: System.Text.Json.Serialization.JsonPropertyName("silent_only")] bool? SilentOnly,
-        [property: Required, System.Text.Json.Serialization.JsonPropertyName("provider")] string Provider = "apns",
-        [property: Required, System.Text.Json.Serialization.JsonPropertyName("target")] string Target = "token") : IValidatableObject
+        [Required]
+        [property: System.Text.Json.Serialization.JsonPropertyName("provider")] string Provider = "apns",
+        [Required]
+        [property: System.Text.Json.Serialization.JsonPropertyName("target")] string Target = "token") : IValidatableObject
     {
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
