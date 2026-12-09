@@ -94,6 +94,7 @@ internal sealed class LibraryNotifications(
                 ? library.GetItemById(currentEpisode.SeriesId) : null;
             item = item with
             {
+                Notify = LibraryNotificationPolicy.ShouldNotify(currentItem, item.Notify),
                 ProviderIds = currentItem.ProviderIds?.ToDictionary(pair => pair.Key, pair => pair.Value),
                 SeriesProviderIds = currentSeries?.ProviderIds?.ToDictionary(pair => pair.Key, pair => pair.Value),
                 EpisodeNumber = currentItem is Episode ep ? ep.IndexNumber : null,
@@ -113,6 +114,11 @@ internal sealed class LibraryNotifications(
         {
             cancellationToken.ThrowIfCancellationRequested();
             var current = library.GetItemById(item.Id);
+            if (current is not null && !LibraryNotificationPolicy.ShouldNotify(current, item.Notify))
+            {
+                return item with { Notify = false };
+            }
+
             BaseItem? artworkItem = current;
             if (current is Episode episode)
             {
@@ -176,6 +182,7 @@ internal sealed class LibraryNotifications(
             "Series" or "Episode" => config.NotifyEpisodes,
             _ => false,
         };
+        notify = LibraryNotificationPolicy.ShouldNotify(args.Item, notify);
         var seasonId = config.GroupEpisodes && args.Item is Episode episode && episode.SeasonId != Guid.Empty
             ? episode.SeasonId.ToString("N")
             : null;
