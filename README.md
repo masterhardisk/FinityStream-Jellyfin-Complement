@@ -26,6 +26,8 @@ Los avisos de películas y series incluyen el año de producción cuando Jellyfi
 
 Las fichas provisionales de películas, incluidas las creadas por TrailerOnly cuando solo hay tráileres, actualizan la biblioteca silenciosamente. No generan el aviso de película nueva. Al incorporarse la película completa, su alta sí puede generar el aviso habitual, según tus preferencias y la deduplicación del servicio. Esta distinción utiliza los indicadores de disponibilidad de Jellyfin y no requiere configurar TrailerOnly.
 
+Los tráileres, las películas provisionales y las series sin episodios reproducibles solo generan actualizaciones silenciosas. La disponibilidad se comprueba al recibir el evento y otra vez antes de enviarlo; añadir o reemplazar un tráiler no anuncia que la película o serie completa esté disponible.
+
 ## 3. Prueba una notificación
 
 El complemento envía los IDs externos del contenido y, en capítulos, los IDs de la serie y los números de temporada y episodio. Con la API actualizada y su migración `010_content_notifications.sql`, añadir otra calidad o versión del mismo contenido actualiza la biblioteca silenciosamente. Solo el contenido nuevo genera un aviso visible. La deduplicación entre versiones empieza a registrar identidades después de activar la actualización; requiere metadatos suficientes de Jellyfin.
