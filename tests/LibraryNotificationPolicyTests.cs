@@ -13,7 +13,7 @@ public sealed class LibraryNotificationPolicyTests
     [InlineData(true, true, false)]
     public void OnlyAvailableMoviesCreateVisibleAlerts(bool placeholder, bool virtualItem, bool expected)
     {
-        var movie = new Movie { IsPlaceHolder = placeholder, IsVirtualItem = virtualItem };
+        var movie = new Movie { Path = "/movies/Film/Film.mkv", IsPlaceHolder = placeholder, IsVirtualItem = virtualItem };
         Assert.Equal(expected, LibraryNotificationPolicy.ShouldNotify(movie, true));
     }
 
@@ -24,7 +24,7 @@ public sealed class LibraryNotificationPolicyTests
     [InlineData(true, true)]
     public void DisabledMovieNotificationsStayDisabled(bool placeholder, bool virtualItem)
     {
-        var movie = new Movie { IsPlaceHolder = placeholder, IsVirtualItem = virtualItem };
+        var movie = new Movie { Path = "/movies/Film/Film.mkv", IsPlaceHolder = placeholder, IsVirtualItem = virtualItem };
         Assert.False(LibraryNotificationPolicy.ShouldNotify(movie, false));
     }
 
@@ -44,7 +44,7 @@ public sealed class LibraryNotificationPolicyTests
     [Fact]
     public void MovieBecomingUnavailableAfterEnqueueIsSilenced()
     {
-        var movie = new Movie();
+        var movie = new Movie { Path = "/movies/Film/Film.mkv" };
         var queuedNotify = LibraryNotificationPolicy.ShouldNotify(movie, true);
         Assert.True(queuedNotify);
         movie.IsPlaceHolder = true;
@@ -70,9 +70,9 @@ public sealed class LibraryNotificationPolicyTests
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public void EpisodeAndSeriesPreferencesArePreserved(bool requested)
+    public void EpisodePreferenceIsPreservedAndUnverifiedSeriesStaySilent(bool requested)
     {
-        Assert.Equal(requested, LibraryNotificationPolicy.ShouldNotify(new Episode(), requested));
-        Assert.Equal(requested, LibraryNotificationPolicy.ShouldNotify(new Series(), requested));
+        Assert.Equal(requested, LibraryNotificationPolicy.ShouldNotify(new Episode { Path = "/tv/Show/S01E01.mkv" }, requested));
+        Assert.False(LibraryNotificationPolicy.ShouldNotify(new Series(), requested));
     }
 }
